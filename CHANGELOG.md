@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.8
+
+- Build Apple Silicon packages on the documented macOS 26 ARM64 runner.
+
 ## 1.1.7
 
 - Build Apple Silicon packages on the macOS 14 ARM64 runner.
