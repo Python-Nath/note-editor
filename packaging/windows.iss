@@ -1,5 +1,5 @@
 #ifndef AppVersion
-  #define AppVersion "1.1.2"
+  #define AppVersion "1.1.3"
 #endif
 
 [Setup]
@@ -14,8 +14,8 @@ VersionInfoProductName=Note Editor
 DefaultDirName={localappdata}\Programs\Note Editor
 DefaultGroupName=Note Editor
 UninstallDisplayIcon={app}\note-editor.exe
-SetupIconFile=note_editor\assets\icon.ico
-OutputDir=dist
+SetupIconFile=..\note_editor\assets\icon.ico
+OutputDir=..\dist
 OutputBaseFilename=note-editor-setup-windows-x86_64
 ArchitecturesInstallIn64BitMode=x64
 PrivilegesRequired=lowest
@@ -28,7 +28,7 @@ WizardStyle=modern
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Files]
-Source: "dist\note-editor.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\dist\note-editor.exe"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{autoprograms}\Note Editor"; Filename: "{app}\note-editor.exe"

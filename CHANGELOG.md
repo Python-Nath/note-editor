@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.3
+
+- Resolve Windows installer inputs and output relative to the packaging script directory.
+
 ## 1.1.2
 
 - Make Windows installer compiler discovery explicit and fail clearly if Inno Setup does not compile the setup package.
