@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.4
+
+- Include the Windows setup executable in the public GitHub release assets.
+
 ## 1.1.3
 
 - Resolve Windows installer inputs and output relative to the packaging script directory.

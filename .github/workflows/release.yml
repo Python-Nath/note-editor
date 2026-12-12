@@ -75,7 +75,7 @@ jobs:
           name: note-editor-${{ matrix.target }}
           path: |
             note-editor-${{ matrix.target }}.*
-            note-editor-setup-windows-x86_64.exe
+            dist/note-editor-setup-windows-x86_64.exe
           if-no-files-found: error
   release:
     if: github.event_name == 'push' && github.ref_type == 'tag'
