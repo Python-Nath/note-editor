@@ -14,7 +14,6 @@ jobs:
           - {os: ubuntu-24.04, target: linux-x86_64}
           - {os: windows-2025, target: windows-x86_64}
           - {os: macos-15, target: macos-arm64}
-          - {os: macos-15-intel, target: macos-x86_64}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v6
