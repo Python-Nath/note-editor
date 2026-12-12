@@ -50,9 +50,11 @@ jobs:
           choco install innosetup --yes --no-progress
           Copy-Item packaging/install.ps1 dist/install.ps1
           Compress-Archive -Path dist/note-editor.exe,dist/install.ps1,note_editor/assets/icon.png -DestinationPath "note-editor-${{ matrix.target }}.zip"
-          $iscc = @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+          $iscc = Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'Inno Setup 6\ISCC.exe'
+          if (-not (Test-Path $iscc)) { $iscc = (Get-Command ISCC.exe -ErrorAction SilentlyContinue).Source }
           if (-not $iscc) { throw "Inno Setup compiler was not found." }
           & $iscc "/DAppVersion=$env:APP_VERSION" "packaging\windows.iss"
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed with exit code $LASTEXITCODE." }
       - name: Package macOS and Linux
         if: runner.os == 'Linux'
         run: |

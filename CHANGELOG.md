@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.2
+
+- Make Windows installer compiler discovery explicit and fail clearly if Inno Setup does not compile the setup package.
+
 ## 1.1.1
 
 - Correctly render nested font sizes, text colors, backgrounds, and alignment without exposing formatting markers.
