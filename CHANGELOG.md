@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.5
+
+- Force the Windows installer output directory and verify the setup executable is staged for release.
+
 ## 1.1.4
 
 - Include the Windows setup executable in the public GitHub release assets.

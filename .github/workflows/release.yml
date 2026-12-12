@@ -53,8 +53,12 @@ jobs:
           $iscc = Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'Inno Setup 6\ISCC.exe'
           if (-not (Test-Path $iscc)) { $iscc = (Get-Command ISCC.exe -ErrorAction SilentlyContinue).Source }
           if (-not $iscc) { throw "Inno Setup compiler was not found." }
-          & $iscc "/DAppVersion=$env:APP_VERSION" "packaging\windows.iss"
+          $outputDir = Join-Path (Get-Location).Path 'dist'
+          & $iscc "/DAppVersion=$env:APP_VERSION" "--output-dir=$outputDir" "packaging\windows.iss"
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed with exit code $LASTEXITCODE." }
+          $installer = Join-Path $outputDir 'note-editor-setup-windows-x86_64.exe'
+          if (-not (Test-Path $installer)) { throw "Inno Setup did not create $installer." }
+          Copy-Item $installer '.\note-editor-setup-windows-x86_64.exe' -Force
       - name: Package macOS and Linux
         if: runner.os == 'Linux'
         run: |
@@ -75,7 +79,7 @@ jobs:
           name: note-editor-${{ matrix.target }}
           path: |
             note-editor-${{ matrix.target }}.*
-            dist/note-editor-setup-windows-x86_64.exe
+            note-editor-setup-windows-x86_64.exe
           if-no-files-found: error
   release:
     if: github.event_name == 'push' && github.ref_type == 'tag'
