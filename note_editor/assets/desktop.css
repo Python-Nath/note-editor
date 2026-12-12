@@ -60,5 +60,10 @@ body { margin: 0; }
   :root, body { background: white; }
   .document-actions, #note-work, #note-status { display: none !important; }
   .document-page { width: 100%; max-width: none; margin: 0; padding: 0; }
-  .note-rendered { print-color-adjust: exact; }
+  .note-rendered, .note-rendered * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  #note-preview:focus { outline: none; }
+  .note-reading-block figure, .note-reading-block h2, .note-callout { break-inside: avoid; }
+  .note-reading-block img { max-height: 7.5in; }
+  .note-reading-block pre, .note-rendered pre { overflow: visible; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .note-code-frame { overflow: visible; break-inside: avoid; }
 }

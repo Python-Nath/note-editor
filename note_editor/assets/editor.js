@@ -119,6 +119,7 @@ function mount(root, options) {
       case "TD":
         return content;
       case "SPAN": {
+        if (!content) return "";
         const color = node.style.color;
         const hex = color.match(/^#[0-9a-f]{6}$/i) ? color : color.startsWith("rgb(")
           ? "#" + color.match(/[0-9]+/g).slice(0, 3).map(value => Number(value).toString(16).padStart(2, "0")).join("") : "";
@@ -167,6 +168,21 @@ function mount(root, options) {
     markDirty();
   }
 
+  function applyInlineStyle(input, range, property, value) {
+    if (!range || range.collapsed || !input.contains(range.commonAncestorContainer)) return;
+    const span = document.createElement("span");
+    span.style[property] = value;
+    try { range.surroundContents(span); }
+    catch { span.append(range.extractContents()); range.insertNode(span); }
+    const selection = window.getSelection();
+    const selected = document.createRange();
+    selected.selectNodeContents(span);
+    selection.removeAllRanges();
+    selection.addRange(selected);
+    input.focus();
+    markDirty();
+  }
+
   function addTextTools(block, input) {
     const strip = element("div", "note-formatting");
     strip.setAttribute("role", "group");
@@ -193,17 +209,24 @@ function mount(root, options) {
       const option = element("option", "", px + " px"); option.value = px + "px"; size.append(option);
     }
     size.value = "16px";
+    function updateSizeControl() {
+      const selection = window.getSelection();
+      if (!selection.rangeCount || !input.contains(selection.anchorNode)) return;
+      const anchor = selection.anchorNode.nodeType === Node.ELEMENT_NODE ? selection.anchorNode : selection.anchorNode.parentElement;
+      const computed = anchor ? window.getComputedStyle(anchor).fontSize : "";
+      if (Array.from(size.options).some(option => option.value === computed)) size.value = computed;
+    }
+    const formattingLifecycle = new AbortController();
+    document.addEventListener("selectionchange", updateSizeControl, { signal: formattingLifecycle.signal });
+    block.addEventListener("note-editor-dispose", () => formattingLifecycle.abort(), { once: true });
     let sizeRange = null;
     size.addEventListener("pointerdown", () => {
       const selection = window.getSelection(); sizeRange = selection.rangeCount ? selection.getRangeAt(0).cloneRange() : null;
     });
     size.addEventListener("change", () => {
-      const selection = window.getSelection();
       if (!sizeRange || sizeRange.collapsed || !input.contains(sizeRange.commonAncestorContainer)) return;
-      const range = sizeRange, span = document.createElement("span"); span.style.fontSize = size.value;
-      try { range.surroundContents(span); } catch { span.append(range.extractContents()); range.insertNode(span); }
+      applyInlineStyle(input, sizeRange, "fontSize", size.value);
       sizeRange = null;
-      markDirty();
     });
     strip.append(size);
 
@@ -220,20 +243,7 @@ function mount(root, options) {
       swatch.addEventListener("click", () => {
         const selection = window.getSelection();
         if (!selection.rangeCount || selection.isCollapsed || !input.contains(selection.anchorNode)) return;
-        const range = selection.getRangeAt(0);
-        const span = document.createElement("span");
-        span.style.color = color;
-        try {
-          range.surroundContents(span);
-        } catch {
-          span.append(range.extractContents());
-          range.insertNode(span);
-        }
-        selection.removeAllRanges();
-        const selected = document.createRange();
-        selected.selectNodeContents(span);
-        selection.addRange(selected);
-        markDirty();
+        applyInlineStyle(input, selection.getRangeAt(0), "color", color);
       });
       palette.append(swatch);
     }
@@ -249,17 +259,12 @@ function mount(root, options) {
       swatch.addEventListener("click", () => {
         const selection = window.getSelection();
         if (!selection.rangeCount || selection.isCollapsed || !input.contains(selection.anchorNode)) return;
-        const range = selection.getRangeAt(0), span = document.createElement("span"); span.style.backgroundColor = color;
-        try { range.surroundContents(span); } catch { span.append(range.extractContents()); range.insertNode(span); }
-        markDirty();
+        applyInlineStyle(input, selection.getRangeAt(0), "backgroundColor", color);
       });
       backgrounds.append(swatch);
     }
     strip.append(backgrounds);
-    const table = control(tr("Insert table"), "▦", "table");
-    table.addEventListener("pointerdown", event => event.preventDefault());
-    table.addEventListener("click", () => runEditCommand(input, "insertHTML", "<table><thead><tr><th>Header</th><th>Header</th></tr></thead><tbody><tr><td>Cell</td><td>Cell</td></tr></tbody></table><p><br></p>"));
-    strip.append(table);
+
 
     const link = control(tr("Link"), "↗", "link");
     const linkField = element("div", "note-link-field");
@@ -431,6 +436,7 @@ function mount(root, options) {
     remove.addEventListener("click", function () {
       if ((readContent(input).trim() || kind === "image") && !window.confirm(tr("Delete this block?"))) return;
       const neighbor = block.nextElementSibling || block.previousElementSibling;
+      block.dispatchEvent(new Event("note-editor-dispose"));
       block.remove();
       updateOrder();
       (neighbor?.querySelector('[data-field="text"]') || editor.querySelector('[data-add="text"]')).focus();
@@ -614,6 +620,7 @@ function mount(root, options) {
   });
 
   function load(document) {
+    container.querySelectorAll(".note-edit-block").forEach(block => block.dispatchEvent(new Event("note-editor-dispose")));
     container.replaceChildren();
     showEditor();
     dirty = false;

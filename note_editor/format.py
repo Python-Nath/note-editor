@@ -73,8 +73,6 @@ def validate_note(document):
         cleaned.append(result)
     if total_text > 120_000:
         raise ValueError("The note text is too long.")
-    if not any(block["text"].strip() or block["type"] == "image" for block in cleaned):
-        raise ValueError("The note is empty.")
     try:
         body = json.dumps({"version": 1, "blocks": cleaned}, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     except UnicodeEncodeError as error:
