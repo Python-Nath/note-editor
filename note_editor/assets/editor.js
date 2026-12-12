@@ -95,8 +95,10 @@ function mount(root, options) {
       case "BR":
         return "\n";
       case "P":
-      case "DIV":
-        return "\n\n" + content + "\n\n";
+      case "DIV": {
+        const align = ["center", "right", "justify"].includes(node.style.textAlign) ? node.style.textAlign : "";
+        return "\n\n" + (align ? "[[align=" + align + "]]" + content + "[[/align]]" : content) + "\n\n";
+      }
       case "A": {
         const url = node.getAttribute("href") || "";
         return validLink(url) ? "[" + content + "](<" + url + ">)" : content;
@@ -109,11 +111,26 @@ function mount(root, options) {
         }).join("\n") + "\n\n";
       case "CODE":
         return "`" + node.textContent.replaceAll("`", "'") + "`";
+      case "TABLE": {
+        const rows = Array.from(node.rows, row => "| " + Array.from(row.cells, cell => richTextToMarkdown(cell).trim().replaceAll("|", "\\|")).join(" | ") + " |");
+        return "\n\n" + rows.slice(0, 1).join("\n") + "\n" + rows[0].replace(/[^|]/g, "-") + "\n" + rows.slice(1).join("\n") + "\n\n";
+      }
+      case "TH":
+      case "TD":
+        return content;
       case "SPAN": {
         const color = node.style.color;
         const hex = color.match(/^#[0-9a-f]{6}$/i) ? color : color.startsWith("rgb(")
           ? "#" + color.match(/[0-9]+/g).slice(0, 3).map(value => Number(value).toString(16).padStart(2, "0")).join("") : "";
-        return hex ? "[[color=" + hex + "]]" + content + "[[/color]]" : content;
+        const background = node.style.backgroundColor;
+        const bg = background.match(/^#[0-9a-f]{6}$/i) ? background : background.startsWith("rgb(")
+          ? "#" + background.match(/[0-9]+/g).slice(0, 3).map(value => Number(value).toString(16).padStart(2, "0")).join("") : "";
+        const size = /^(12|14|16|18|20|24|28|32)px$/.test(node.style.fontSize) ? node.style.fontSize : "";
+        let result = content;
+        if (hex) result = "[[color=" + hex + "]]" + result + "[[/color]]";
+        if (bg) result = "[[background=" + bg + "]]" + result + "[[/background]]";
+        if (size) result = "[[size=" + size + "]]" + result + "[[/size]]";
+        return result;
       }
       case "BLOCKQUOTE":
         return "\n\n" + content.trim().split("\n").map(line => "> " + line).join("\n") + "\n\n";
@@ -166,18 +183,39 @@ function mount(root, options) {
       strip.append(button);
     }
 
+    const center = control(tr("Center text"), "≡", "center");
+    center.addEventListener("pointerdown", event => event.preventDefault());
+    center.addEventListener("click", () => runEditCommand(input, "justifyCenter", null));
+    strip.append(center);
+    const size = element("select", "note-font-size");
+    size.setAttribute("aria-label", tr("Font size"));
+    for (const px of [12, 14, 16, 18, 20, 24, 28, 32]) {
+      const option = element("option", "", px + " px"); option.value = px + "px"; size.append(option);
+    }
+    size.value = "16px";
+    let sizeRange = null;
+    size.addEventListener("pointerdown", () => {
+      const selection = window.getSelection(); sizeRange = selection.rangeCount ? selection.getRangeAt(0).cloneRange() : null;
+    });
+    size.addEventListener("change", () => {
+      const selection = window.getSelection();
+      if (!sizeRange || sizeRange.collapsed || !input.contains(sizeRange.commonAncestorContainer)) return;
+      const range = sizeRange, span = document.createElement("span"); span.style.fontSize = size.value;
+      try { range.surroundContents(span); } catch { span.append(range.extractContents()); range.insertNode(span); }
+      sizeRange = null;
+      markDirty();
+    });
+    strip.append(size);
+
     const palette = element("div", "note-color-palette");
     palette.setAttribute("role", "group");
     palette.setAttribute("aria-label", tr("Text color"));
-    const colors = [
-      ["Black", "#222222"], ["Gray", "#666666"], ["Red", "#d32f2f"], ["Orange", "#ef6c00"],
-      ["Yellow", "#b88600"], ["Green", "#2e7d32"], ["Blue", "#1565c0"], ["Purple", "#7b1fa2"]
-    ];
-    for (const [name, color] of colors) {
-      const swatch = control(tr(name), "", "color");
+    const colors = ["#222222", "#666666", "#d32f2f", "#ef6c00", "#fbc02d", "#2e7d32", "#1565c0", "#7b1fa2"];
+    for (const color of colors) {
+      const swatch = control("", "", "color");
       swatch.style.setProperty("--note-color", color);
-      swatch.setAttribute("aria-label", tr(name));
-      swatch.title = tr(name);
+      swatch.setAttribute("aria-label", color);
+      swatch.title = color;
       swatch.addEventListener("pointerdown", event => event.preventDefault());
       swatch.addEventListener("click", () => {
         const selection = window.getSelection();
@@ -200,6 +238,28 @@ function mount(root, options) {
       palette.append(swatch);
     }
     strip.append(palette);
+
+    const backgrounds = element("div", "note-color-palette");
+    backgrounds.setAttribute("role", "group");
+    backgrounds.setAttribute("aria-label", tr("Text background"));
+    for (const color of ["#fff176", "#ffcc80", "#a5d6a7", "#90caf9", "#ce93d8", "#eeeeee"]) {
+      const swatch = control("", "", "background-color");
+      swatch.style.setProperty("--note-color", color); swatch.setAttribute("aria-label", color); swatch.title = color;
+      swatch.addEventListener("pointerdown", event => event.preventDefault());
+      swatch.addEventListener("click", () => {
+        const selection = window.getSelection();
+        if (!selection.rangeCount || selection.isCollapsed || !input.contains(selection.anchorNode)) return;
+        const range = selection.getRangeAt(0), span = document.createElement("span"); span.style.backgroundColor = color;
+        try { range.surroundContents(span); } catch { span.append(range.extractContents()); range.insertNode(span); }
+        markDirty();
+      });
+      backgrounds.append(swatch);
+    }
+    strip.append(backgrounds);
+    const table = control(tr("Insert table"), "▦", "table");
+    table.addEventListener("pointerdown", event => event.preventDefault());
+    table.addEventListener("click", () => runEditCommand(input, "insertHTML", "<table><thead><tr><th>Header</th><th>Header</th></tr></thead><tbody><tr><td>Cell</td><td>Cell</td></tr></tbody></table><p><br></p>"));
+    strip.append(table);
 
     const link = control(tr("Link"), "↗", "link");
     const linkField = element("div", "note-link-field");

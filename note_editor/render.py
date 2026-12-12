@@ -48,12 +48,14 @@ def markdown(text, *, breaks=False):
     parser.validateLink = safe_link
 
     def color_rule(state, silent):
-        match = re.match(r"\[\[color=(#[0-9a-fA-F]{6})\]\](.*?)\[\[/color\]\]", state.src[state.pos:], re.S)
+        match = re.match(r"\[\[(color|background|size|align)=(#[0-9a-fA-F]{6}|(?:12|14|16|18|20|24|28|32)px|center|right|justify)\]\](.*?)\[\[/\1\]\]", state.src[state.pos:], re.S)
         if not match:
             return False
         if not silent:
+            kind, value = match[1], match[2].lower()
+            style = {"color": "color:", "background": "background-color:", "size": "font-size:", "align": "display:block;text-align:"}[kind]
             token = state.push("html_inline", "", 0)
-            token.content = '<span style="color:' + match[1].lower() + '">' + parser.renderInline(match[2]) + "</span>"
+            token.content = '<span style="' + style + value + '">' + parser.renderInline(match[3]) + "</span>"
         state.pos += len(match[0])
         return True
 

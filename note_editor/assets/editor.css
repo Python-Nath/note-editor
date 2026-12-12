@@ -238,6 +238,9 @@
 .note-color-palette { display: flex; flex-wrap: wrap; gap: .3rem; padding: .25rem; }
 .note-color-palette .note-small-button { width: 1.65rem; min-width: 1.65rem; height: 1.65rem; min-height: 1.65rem; padding: 0; border-radius: 50%; background: var(--note-color); border: 2px solid white; box-shadow: 0 0 0 1px var(--trait); }
 .note-color-palette .note-small-button:hover, .note-color-palette .note-small-button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.note-font-size { min-height: 2.45rem; border: 1px solid var(--trait); border-radius: .55rem; background: var(--surface); color: var(--encre); padding: .3rem; font: inherit; }
+.language-picker { display: inline-flex; align-items: center; gap: .35rem; margin-inline-start: auto; font-size: .86rem; }
+.language-picker select { min-height: 2.4rem; border: 1px solid var(--trait); border-radius: .4rem; padding: .3rem; background: var(--surface); color: var(--encre); font: inherit; }
 @media (forced-colors: active) {
   .note-code-input > .note-code-overlay { visibility: hidden; }
   .note-edit-block[data-kind="code"] .note-code-input > textarea { color: CanvasText; background: Canvas; }

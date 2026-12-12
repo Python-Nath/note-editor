@@ -56,16 +56,9 @@ body { margin: 0; }
 #note-status:not(:empty) { padding: .6rem .8rem; }
 #note-status[data-error="true"] { color: var(--danger); }
 @media print {
-  :root, body { background: white; color: black; }
+  @page { size: portrait; margin: 16mm; }
+  :root, body { background: white; }
   .document-actions, #note-work, #note-status { display: none !important; }
-  .document-page { width: auto; margin: 0; padding: 0; }
-  .note-rendered { padding: 0; }
-  .note-reading-grid { display: flow-root; }
-  .note-reading-block { margin-bottom: .8rem; }
-  .note-reading-block.note-half { width: 48%; display: inline-block; vertical-align: top; }
-  .note-reading-block figure { break-inside: avoid; }
-  .note-reading-block img { max-height: 7in; }
-  .note-reading-block h2 { break-after: avoid; }
-  .note-reading-block pre { white-space: pre-wrap; overflow-wrap: anywhere; }
-  .note-code-frame { print-color-adjust: exact; }
+  .document-page { width: 100%; max-width: none; margin: 0; padding: 0; }
+  .note-rendered { print-color-adjust: exact; }
 }

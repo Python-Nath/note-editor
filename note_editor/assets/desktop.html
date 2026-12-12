@@ -16,20 +16,23 @@
 <main class="document-page">
 <form id="note-editor">
   <header class="document-actions">
-    <button type="button" id="new-note">New</button>
-    <button type="button" id="open-note">Open…</button>
-    <button type="button" id="save-as">Save As…</button>
-    <button type="button" id="export-pdf">Export PDF…</button>
-    <button type="button" id="toggle-note-preview" aria-controls="note-preview" aria-pressed="false">Preview</button>
-    <button type="submit">Save</button>
+    <button type="button" id="new-note" data-i18n="New">New</button>
+    <button type="button" id="open-note" data-i18n="Open…">Open…</button>
+    <button type="button" id="save-as" data-i18n="Save As…">Save As…</button>
+    <button type="button" id="export-pdf" data-i18n="Export PDF…">Export PDF…</button>
+    <button type="button" id="toggle-note-preview" aria-controls="note-preview" aria-pressed="false" data-i18n="Preview">Preview</button>
+    <button type="submit" data-i18n="Save">Save</button>
+    <label class="language-picker"><span data-i18n="Language">Language</span>
+      <select id="note-language"><option value="en">English</option><option value="fr">Français</option><option value="it">Italiano</option></select>
+    </label>
   </header>
   <div id="note-work">
     <div class="note-toolbar" role="group" aria-label="Add block">
-      <button type="button" class="note-tool" data-add="heading">Heading</button>
-      <button type="button" class="note-tool" data-add="text">Text</button>
-      <button type="button" class="note-tool" data-add="callout">Callout</button>
-      <button type="button" class="note-tool" data-add="image">Image</button>
-      <button type="button" class="note-tool" data-add="code">Code</button>
+      <button type="button" class="note-tool" data-add="heading" data-i18n="Heading">Heading</button>
+      <button type="button" class="note-tool" data-add="text" data-i18n="Text">Text</button>
+      <button type="button" class="note-tool" data-add="callout" data-i18n="Callout">Callout</button>
+      <button type="button" class="note-tool" data-add="image" data-i18n="Image">Image</button>
+      <button type="button" class="note-tool" data-add="code" data-i18n="Code">Code</button>
     </div>
     <div id="note-blocks" class="note-grid"></div>
   </div>

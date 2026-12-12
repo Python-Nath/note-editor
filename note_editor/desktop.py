@@ -173,6 +173,7 @@ class Window(QMainWindow):
         self.page_layout = QPageLayout()
         page_size = QPageSize.PageSizeId.Letter if paper == "letter" else QPageSize.PageSizeId.A4
         self.page_layout.setPageSize(QPageSize(page_size))
+        self.page_layout.setOrientation(QPageLayout.Orientation.Portrait)
         from PySide6.QtCore import QMarginsF
         self.page_layout.setUnits(QPageLayout.Unit.Millimeter)
         self.page_layout.setMargins(QMarginsF(16, 16, 16, 16))
