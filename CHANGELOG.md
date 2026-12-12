@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.6
+
+- Use Inno Setup 6's supported output-directory switch for the Windows setup build.
+
 ## 1.1.5
 
 - Force the Windows installer output directory and verify the setup executable is staged for release.
