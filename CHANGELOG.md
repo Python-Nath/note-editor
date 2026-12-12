@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.7
+
+- Build Apple Silicon packages on the macOS 14 ARM64 runner.
+
 ## 1.1.6
 
 - Use Inno Setup 6's supported output-directory switch for the Windows setup build.
