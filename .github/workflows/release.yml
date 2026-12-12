@@ -1,0 +1,66 @@
+name: Build and release
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-24.04, target: linux-x86_64}
+          - {os: windows-2025, target: windows-x86_64}
+          - {os: macos-15, target: macos-arm64}
+          - {os: macos-15-intel, target: macos-x86_64}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: python -m pip install ".[desktop]" pyinstaller
+      - name: Build application
+        run: >-
+          pyinstaller --noconfirm --clean --onefile --name note-editor
+          --collect-submodules PySide6.QtWebEngineCore --collect-submodules PySide6.QtWebEngineWidgets --collect-submodules pygments.lexers --collect-submodules pygments.styles
+          --add-data "note_editor/assets${{ runner.os == 'Windows' && ';' || ':' }}note_editor/assets"
+          packaging/entry.py
+      - name: Package Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Copy-Item packaging/install.ps1 dist/install.ps1
+          Compress-Archive -Path dist/note-editor.exe,dist/install.ps1 -DestinationPath "note-editor-${{ matrix.target }}.zip"
+      - name: Package macOS and Linux
+        if: runner.os != 'Windows'
+        run: |
+          mkdir -p dist/package
+          cp dist/note-editor packaging/install.sh dist/package/
+          tar -czf "note-editor-${{ matrix.target }}.tar.gz" -C dist/package .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: note-editor-${{ matrix.target }}
+          path: note-editor-${{ matrix.target }}.*
+          if-no-files-found: error
+  release:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release
+          merge-multiple: true
+      - name: Create checksums and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum release/note-editor-* > release/SHA256SUMS
+          gh release create "${GITHUB_REF_NAME}" release/note-editor-* release/SHA256SUMS --repo "${GITHUB_REPOSITORY}" --verify-tag --generate-notes --title "Note Editor ${GITHUB_REF_NAME}"

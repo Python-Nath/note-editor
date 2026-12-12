@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' qrc:; style-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+  <title>Note Editor</title>
+  <link rel="stylesheet" href="editor.css">
+  <link rel="stylesheet" href="syntax.css">
+  <link rel="stylesheet" href="desktop.css">
+  <script defer src="qrc:///qtwebchannel/qwebchannel.js"></script>
+  <script defer src="editor.js"></script>
+  <script defer src="desktop.js"></script>
+</head>
+<body>
+<main class="document-page">
+<form id="note-editor">
+  <header class="document-actions">
+    <button type="button" id="new-note">New</button>
+    <button type="button" id="open-note">Open…</button>
+    <button type="button" id="save-as">Save As…</button>
+    <button type="button" id="export-pdf">Export PDF…</button>
+    <button type="button" id="toggle-note-preview" aria-controls="note-preview" aria-pressed="false">Preview</button>
+    <button type="submit">Save</button>
+  </header>
+  <div id="note-work">
+    <div class="note-toolbar" role="group" aria-label="Add block">
+      <button type="button" class="note-tool" data-add="heading">Heading</button>
+      <button type="button" class="note-tool" data-add="text">Text</button>
+      <button type="button" class="note-tool" data-add="callout">Callout</button>
+      <button type="button" class="note-tool" data-add="image">Image</button>
+      <button type="button" class="note-tool" data-add="code">Code</button>
+    </div>
+    <div id="note-blocks" class="note-grid"></div>
+  </div>
+  <article class="note-rendered" id="note-preview" hidden tabindex="-1" aria-label="Document preview"></article>
+</form>
+<p id="note-status" role="status" aria-live="polite"></p>
+<input id="note-image-input" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+<datalist id="note-languages"></datalist>
+</main>
+</body>
+</html>

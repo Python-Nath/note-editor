@@ -1,0 +1,71 @@
+:root {
+  color-scheme: light;
+  --carte: #fff;
+  --surface: #f5f7fa;
+  --accent-doux: #e8f0fb;
+  --foret: #1754a3;
+  --foret-fonce: #163f78;
+  --focus: #1466c3;
+  --encre: #19212e;
+  --encre-douce: #465769;
+  --trait: #ccd6e0;
+  --ligne: #ccd6e0;
+  --danger: #a41925;
+  font: 16px/1.48 system-ui, sans-serif;
+  color: var(--encre);
+  background: var(--surface);
+}
+body { margin: 0; }
+[hidden] { display: none !important; }
+.document-page { width: min(94%, 68rem); padding-block: 1.25rem 3rem; }
+.document-actions {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  padding: .8rem;
+  margin-bottom: 1rem;
+  border: 1px solid var(--trait);
+  border-radius: .6rem;
+  background: var(--carte);
+}
+.document-actions button {
+  padding: .5rem .85rem;
+  background: var(--surface);
+  color: var(--encre);
+  border: 1px solid var(--trait);
+  border-radius: .4rem;
+  font: inherit;
+  cursor: pointer;
+}
+.document-actions button[type="submit"] { background: var(--foret); color: white; }
+.note-toolbar { top: 4.65rem; }
+.champ { display: block; font-size: .88rem; font-weight: 600; }
+:where(input, textarea) {
+  display: block;
+  box-sizing: border-box;
+  padding: .55rem;
+  color: var(--encre);
+  background: var(--carte);
+  border: 1px solid var(--trait);
+  border-radius: .4rem;
+  font: inherit;
+  font-weight: 400;
+}
+.note-edit-block { background: var(--carte); }
+.note-rendered { background: var(--carte); padding: 1.5rem; border-radius: .6rem; }
+#note-status:not(:empty) { padding: .6rem .8rem; }
+#note-status[data-error="true"] { color: var(--danger); }
+@media print {
+  :root, body { background: white; color: black; }
+  .document-actions, #note-work, #note-status { display: none !important; }
+  .document-page { width: auto; margin: 0; padding: 0; }
+  .note-rendered { padding: 0; }
+  .note-reading-grid { display: flow-root; }
+  .note-reading-block { margin-bottom: .8rem; }
+  .note-reading-block.note-half { width: 48%; display: inline-block; vertical-align: top; }
+  .note-reading-block figure { break-inside: avoid; }
+  .note-reading-block img { max-height: 7in; }
+  .note-reading-block h2 { break-after: avoid; }
+  .note-reading-block pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .note-code-frame { print-color-adjust: exact; }
+}

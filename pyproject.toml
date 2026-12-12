@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "noteshare-note-editor"
+version = "1.0.0"
+description = "Portable .note document tools and an embeddable block editor"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["Pillow>=11,<13", "markdown-it-py>=4,<5", "MarkupSafe>=3,<4", "Pygments>=2.19,<3"]
+
+[project.optional-dependencies]
+desktop = ["PySide6>=6.8,<7"]
+
+[project.gui-scripts]
+note-editor = "note_editor.desktop:main"
+
+[tool.setuptools.package-data]
+note_editor = ["assets/*"]
+
+[tool.setuptools.packages.find]
+include = ["note_editor*"]
